@@ -1,0 +1,39 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: poc_semantic
+      POSTGRES_USER: poc_user
+      POSTGRES_PASSWORD: poc_pass
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U poc_user -d poc_semantic"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  cube:
+    image: cubejs/cube:latest
+    ports:
+      - "4000:4000"
+    environment:
+      CUBEJS_DB_TYPE: postgres
+      CUBEJS_DB_HOST: postgres
+      CUBEJS_DB_PORT: "5432"
+      CUBEJS_DB_NAME: poc_semantic
+      CUBEJS_DB_USER: poc_user
+      CUBEJS_DB_PASS: poc_pass
+      CUBEJS_API_SECRET: poc_secret_key_for_dev
+      CUBEJS_DEV_MODE: "true"
+    volumes:
+      - ./cube/model:/cube/conf/model
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

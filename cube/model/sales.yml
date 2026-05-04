@@ -1,0 +1,64 @@
+cubes:
+  - name: orders
+    sql_table: orders
+
+    measures:
+      - name: count
+        type: count
+        title: Nombre de commandes
+
+      - name: revenue
+        sql: amount
+        type: sum
+        title: "Chiffre d'affaires"
+
+      - name: avg_order_value
+        sql: amount
+        type: avg
+        title: Panier moyen
+
+      - name: cancelled_count
+        sql: "CASE WHEN {CUBE}.status = 'cancelled' THEN 1 ELSE 0 END"
+        type: sum
+        title: Commandes annulées
+
+      - name: cancellation_rate
+        sql: "100.0 * COUNT(CASE WHEN {CUBE}.status = 'cancelled' THEN 1 END) / NULLIF(COUNT(*), 0)"
+        type: number
+        title: "Taux d'annulation (%)"
+
+      - name: completed_revenue
+        sql: "CASE WHEN {CUBE}.status = 'completed' THEN {CUBE}.amount ELSE 0 END"
+        type: sum
+        title: "CA commandes complétées"
+
+    dimensions:
+      - name: id
+        sql: id
+        type: number
+        primary_key: true
+
+      - name: product_name
+        sql: product_name
+        type: string
+        title: Produit
+
+      - name: category
+        sql: category
+        type: string
+        title: "Catégorie"
+
+      - name: country
+        sql: country
+        type: string
+        title: Pays
+
+      - name: status
+        sql: status
+        type: string
+        title: Statut
+
+      - name: created_at
+        sql: created_at
+        type: time
+        title: Date de commande
